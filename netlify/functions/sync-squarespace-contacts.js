@@ -1,5 +1,5 @@
 const { parseContactsCsv } = require('../../lib/squarespaceContacts');
-const { upsertContactByEmail } = require('../../lib/givebutter');
+const { upsertContactByEmail, isValidEmail } = require('../../lib/givebutter');
 
 // Squarespace's form Storage feature appends each submission as a row to a
 // connected Google Sheet. That sheet is published to the web as CSV (File >
@@ -30,7 +30,7 @@ exports.handler = async function () {
   let failed = 0;
 
   for (const { email, firstName, lastName, contactId } of contacts) {
-    if (!email) {
+    if (!isValidEmail(email)) {
       skipped++;
       continue;
     }

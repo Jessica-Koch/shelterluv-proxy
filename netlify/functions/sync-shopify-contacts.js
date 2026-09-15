@@ -1,5 +1,5 @@
 const { fetchAllCustomers } = require('../../lib/shopify');
-const { upsertContactByEmail } = require('../../lib/givebutter');
+const { upsertContactByEmail, isValidEmail } = require('../../lib/givebutter');
 
 exports.handler = async function () {
   const shop = process.env.SHOPIFY_SHOP;
@@ -24,7 +24,7 @@ exports.handler = async function () {
 
   for (const customer of customers) {
     const email = customer.email;
-    if (!email) {
+    if (!isValidEmail(email)) {
       skipped++;
       continue;
     }

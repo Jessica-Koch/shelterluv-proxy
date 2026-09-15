@@ -10,7 +10,7 @@ try {
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('csv-parse/sync');
-const { upsertContactByEmail } = require('../lib/givebutter');
+const { upsertContactByEmail, isValidEmail } = require('../lib/givebutter');
 
 const COLUMN_CANDIDATES = {
   email: ['email', 'e-mail', 'email address', 'primary email'],
@@ -57,7 +57,7 @@ async function main() {
 
   for (const row of rows) {
     const email = findColumn(row, COLUMN_CANDIDATES.email);
-    if (!email) {
+    if (!isValidEmail(email)) {
       skipped++;
       continue;
     }

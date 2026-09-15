@@ -11,7 +11,7 @@ try {
 const fs = require('fs');
 const path = require('path');
 const { parseContactsCsv } = require('../lib/squarespaceContacts');
-const { upsertContactByEmail } = require('../lib/givebutter');
+const { upsertContactByEmail, isValidEmail } = require('../lib/givebutter');
 
 async function main() {
   const csvPath = process.argv[2];
@@ -42,7 +42,7 @@ async function main() {
   let failed = 0;
 
   for (const { email, firstName, lastName, contactId } of contacts) {
-    if (!email) {
+    if (!isValidEmail(email)) {
       skipped++;
       continue;
     }
