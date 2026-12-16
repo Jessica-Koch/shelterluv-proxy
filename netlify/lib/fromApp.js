@@ -1,0 +1,71 @@
+// Turns the app's public dog list into the shape the website's pages were
+// written for, which is Shelterluv's. The pages are unchanged.
+
+const unix = (date) => (date ? Math.floor(Date.parse(date) / 1000) : null);
+
+// Whole months, or null: the page says "Age unknown" for null and "Under 1
+// month old" for zero.
+const ageInMonths = (dateOfBirth, now) => {
+  if (!dateOfBirth) return null;
+  const born = new Date(dateOfBirth);
+  const months =
+    (now.getUTCFullYear() - born.getUTCFullYear()) * 12 + now.getUTCMonth() - born.getUTCMonth();
+  return now.getUTCDate() < born.getUTCDate() ? months - 1 : months;
+};
+
+const titleCase = (word) => (word ? word[0].toUpperCase() + word.slice(1).toLowerCase() : null);
+
+// The app's answers own these, so a tile saying the same thing is dropped
+// rather than left to contradict them.
+const ANSWERED = /^(not )?good with (dogs|cats|kids|children)$|dog home preferred$|^older-child home preferred$/i;
+
+const compatibility = (dog) => {
+  const names = [];
+  if (dog.goodWithDogs === 'NO') names.push('Not Good with Dogs');
+  else if (dog.goodWithFemaleDogs === 'NO') names.push('male dog home preferred');
+  else if (dog.goodWithMaleDogs === 'NO') names.push('female dog home preferred');
+  if (dog.goodWithCats === 'YES') names.push('Good with Cats');
+  if (dog.goodWithCats === 'NO') names.push('Not Good with Cats');
+  if (dog.goodWithKids === 'NO') names.push('not good with kids');
+  else if (dog.kidsAge === 'OLDER_ONLY') names.push('Older-child home preferred');
+  return names;
+};
+
+const toWebsiteDog = (dog, now) => {
+  const id = dog.listingNumber ?? dog.id;
+  const tiles = (dog.publicAttributes ?? []).filter((name) => !ANSWERED.test(name));
+  return {
+    ID: id,
+    'Internal-ID': id,
+    Type: 'Dog',
+    Name: dog.name,
+    Sex: titleCase(dog.sex),
+    Color: dog.color,
+    Breed: dog.breed,
+    Age: ageInMonths(dog.dateOfBirth, now),
+    DOBUnixTime: unix(dog.dateOfBirth),
+    LastIntakeUnixTime: unix(dog.intakeDate),
+    CurrentWeightPounds: dog.weightLbs == null ? null : String(dog.weightLbs),
+    Altered: dog.altered ? 'Yes' : 'No',
+    Description: dog.publicBio,
+    CoverPhoto: dog.photoUrls?.[0] ?? null,
+    Photos: dog.photoUrls ?? [],
+    Videos: dog.videos ?? [],
+    InFoster: dog.inFoster,
+    needsFoster: dog.needsFoster,
+    Attributes: [...tiles, ...compatibility(dog)].map((name) => ({ AttributeName: name, Publish: 'Yes' })),
+  };
+};
+
+const toReply = (appDogs, now) => {
+  const dogs = appDogs.map((dog) => toWebsiteDog(dog, now));
+  const needsFoster = dogs.filter((d) => d.needsFoster).length;
+  return {
+    success: true,
+    count: dogs.length,
+    dogs,
+    stats: { total: dogs.length, needsFoster, inFoster: dogs.length - needsFoster },
+  };
+};
+
+module.exports = { toWebsiteDog, toReply };
