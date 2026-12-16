@@ -31,6 +31,9 @@ const compatibility = (dog) => {
   return names;
 };
 
+// Both halves of a mix, or null: the page splits on the slash.
+const both = (first, second) => [first, second].filter(Boolean).join('/') || null;
+
 const toWebsiteDog = (dog, now) => {
   const id = dog.listingNumber ?? dog.id;
   const tiles = (dog.publicAttributes ?? []).filter((name) => !ANSWERED.test(name));
@@ -40,8 +43,8 @@ const toWebsiteDog = (dog, now) => {
     Type: 'Dog',
     Name: dog.name,
     Sex: titleCase(dog.sex),
-    Color: dog.color,
-    Breed: dog.breed,
+    Color: both(dog.color, dog.colorSecondary),
+    Breed: both(dog.breed, dog.breedSecondary),
     Age: ageInMonths(dog.dateOfBirth, now),
     DOBUnixTime: unix(dog.dateOfBirth),
     LastIntakeUnixTime: unix(dog.intakeDate),

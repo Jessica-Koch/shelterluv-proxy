@@ -93,3 +93,10 @@ test('counts the dogs the way the old reply did', () => {
   assert.equal(reply.count, 2);
   assert.deepEqual(reply.stats, { total: 2, needsFoster: 1, inFoster: 1 });
 });
+
+test('joins a mixed breed and two coat colors the way the page splits them', () => {
+  const out = toWebsiteDog(dog({ breedSecondary: 'Poodle', colorSecondary: 'Brown', color: 'White' }), NOW);
+  assert.equal(out.Breed, 'Labrador Retriever/Poodle');
+  assert.equal(out.Color, 'White/Brown');
+  assert.equal(toWebsiteDog(dog({ color: null }), NOW).Color, null);
+});
