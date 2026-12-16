@@ -15,9 +15,11 @@ const ageInMonths = (dateOfBirth, now) => {
 
 const titleCase = (word) => (word ? word[0].toUpperCase() + word.slice(1).toLowerCase() : null);
 
-// The app's answers own these, so a tile saying the same thing is dropped
-// rather than left to contradict them.
-const ANSWERED = /^(not )?good with (dogs|cats|kids|children)$|dog home preferred$|^older-child home preferred$/i;
+// A tile saying a dog is good with something gives way to the app's answer. A
+// warning or a preference is always kept: losing one would show a tick.
+const REASSURING = /^good with (dogs|cats|kids|children)$/i;
+// The page finds the training badge by this name, not by the tile's label.
+const GRAD_LABEL = 'Professional training graduate';
 
 const compatibility = (dog) => {
   const names = [];
@@ -36,7 +38,10 @@ const both = (first, second) => [first, second].filter(Boolean).join('/') || nul
 
 const toWebsiteDog = (dog, now) => {
   const id = dog.listingNumber ?? dog.id;
-  const tiles = (dog.publicAttributes ?? []).filter((name) => !ANSWERED.test(name));
+  const tiles = (dog.publicAttributes ?? []).filter((name) => !REASSURING.test(name) && name !== GRAD_LABEL);
+  const said = new Set(tiles.map((name) => name.toLowerCase()));
+  const added = compatibility(dog).filter((name) => !said.has(name.toLowerCase()));
+  if (dog.trainingGrad) added.push('dogTrainingGrad');
   return {
     ID: id,
     'Internal-ID': id,
@@ -56,7 +61,7 @@ const toWebsiteDog = (dog, now) => {
     Videos: dog.videos ?? [],
     InFoster: dog.inFoster,
     needsFoster: dog.needsFoster,
-    Attributes: [...tiles, ...compatibility(dog)].map((name) => ({ AttributeName: name, Publish: 'Yes' })),
+    Attributes: [...tiles, ...added].map((name) => ({ AttributeName: name, Publish: 'Yes' })),
   };
 };
 

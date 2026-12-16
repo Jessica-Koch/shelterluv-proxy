@@ -100,3 +100,14 @@ test('joins a mixed breed and two coat colors the way the page splits them', () 
   assert.equal(out.Color, 'White/Brown');
   assert.equal(toWebsiteDog(dog({ color: null }), NOW).Color, null);
 });
+
+test('never drops a warning tile the dog carries', () => {
+  assert.deepEqual(names({ publicAttributes: ['Male Dog Home Preferred'] }), ['Male Dog Home Preferred']);
+  assert.deepEqual(names({ goodWithCats: 'YES', publicAttributes: ['Not Good with Cats'] }), ['Not Good with Cats', 'Good with Cats']);
+  assert.deepEqual(names({ goodWithCats: 'NO', publicAttributes: ['Not Good with Cats'] }), ['Not Good with Cats']);
+});
+
+test('marks a training graduate the way the page looks for it', () => {
+  const tiles = { trainingGrad: true, publicAttributes: ['Professional training graduate', 'Athletic'] };
+  assert.deepEqual(names(tiles), ['Athletic', 'dogTrainingGrad']);
+});
