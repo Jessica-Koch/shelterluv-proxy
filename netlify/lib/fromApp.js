@@ -45,6 +45,9 @@ const toWebsiteDog = (dog, now) => {
   return {
     ID: id,
     'Internal-ID': id,
+    // The dog's id in the app, whatever number the page shows. The page puts it
+    // on its Apply links, so an application says which dog and not only a name.
+    AppId: dog.id,
     Type: 'Dog',
     Name: dog.name,
     Sex: titleCase(dog.sex),

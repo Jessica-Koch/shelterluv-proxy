@@ -69,6 +69,11 @@ test('uses the app id for a dog added in the app', () => {
   assert.equal(toWebsiteDog(dog({ listingNumber: null }), NOW).ID, 'uuid-1');
 });
 
+test("sends the app's own id beside the listing number, so an Apply link can say which dog", () => {
+  assert.equal(toWebsiteDog(dog(), NOW).AppId, 'uuid-1');
+  assert.equal(toWebsiteDog(dog({ listingNumber: null }), NOW).AppId, 'uuid-1');
+});
+
 test('names compatibility the way the page looks for it', () => {
   assert.deepEqual(names({ goodWithDogs: 'NO', goodWithFemaleDogs: 'NO' }), ['Not Good with Dogs']);
   assert.deepEqual(names({ goodWithFemaleDogs: 'NO' }), ['male dog home preferred']);
